@@ -263,6 +263,12 @@ public class MainActivity extends AppCompatActivity implements FocusStore.Listen
         });
         btnPickFolder.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
+                if (Build.VERSION.SDK_INT < 21) {
+                    Toast.makeText(MainActivity.this,
+                            "Folder picker needs Android 5.0+. Please use Google Drive OAuth above.",
+                            Toast.LENGTH_LONG).show();
+                    return;
+                }
                 Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
                 intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
                         | Intent.FLAG_GRANT_WRITE_URI_PERMISSION

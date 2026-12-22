@@ -379,6 +379,9 @@ public class CloudSyncManager {
     // -------------------------------------------------------------------------
 
     private Models.SyncSnapshot syncWithSafFolder(Models.SyncSnapshot local, String ownFilename) throws Exception {
+        if (android.os.Build.VERSION.SDK_INT < 21) {
+            throw new Exception("Folder sync requires Android 5.0+. Use Google Drive OAuth instead.");
+        }
         String treeStr = prefs.getString(KEY_SAF_URI, null);
         if (treeStr == null) throw new Exception("No folder selected.");
         Uri treeUri = Uri.parse(treeStr);

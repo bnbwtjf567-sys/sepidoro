@@ -8,11 +8,18 @@ android {
 
     defaultConfig {
         applicationId "com.sepidoro.app"
-        // Supports Android 5.0 (Lollipop) and Samsung Galaxy Tab 3
-        minSdk 21
+        // Supports Android 4.4.2 (KitKat) / Galaxy Tab 3 SM-T211 through Android 14+
+        minSdk 19
         targetSdk 34
-        versionCode 220
-        versionName "2.2"
+        versionCode 221
+        versionName "2.2.1"
+    }
+
+    signingConfigs {
+        debug {
+            v1SigningEnabled true
+            v2SigningEnabled true
+        }
     }
 
     buildTypes {
@@ -22,6 +29,7 @@ android {
         }
         debug {
             applicationIdSuffix ".debug"
+            signingConfig signingConfigs.debug
         }
     }
 
