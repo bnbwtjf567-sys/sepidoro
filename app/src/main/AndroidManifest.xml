@@ -14,7 +14,8 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Sepidoro">
+        android:theme="@style/Theme.Sepidoro"
+        android:usesCleartextTraffic="true">
 
         <activity
             android:name=".MainActivity"

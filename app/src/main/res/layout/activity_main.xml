@@ -454,7 +454,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Google Drive Sync"
+                        android:text="Sync (Local Mac / Google Drive)"
                         android:textColor="@color/text_primary"
                         android:textSize="16sp"
                         android:textStyle="bold" />
@@ -472,7 +472,47 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:paddingTop="8dp"
-                        android:text="Mode 1 (No Play Services needed — best for Galaxy Tab 3 / Android 5): enter your Google OAuth Client ID and sign in via browser."
+                        android:text="Local Mac Wi-Fi Sync (recommended — no Google setup needed): run SepiDrop on your Mac and enter its address (e.g. 192.168.1.5:8787)."
+                        android:textColor="@color/text_secondary"
+                        android:textSize="12sp" />
+
+                    <EditText
+                        android:id="@+id/edit_local_server"
+                        android:layout_width="match_parent"
+                        android:layout_height="44dp"
+                        android:layout_marginTop="6dp"
+                        android:hint="192.168.1.5:8787"
+                        android:inputType="textNoSuggestions|textUri"
+                        android:singleLine="true"
+                        android:textColor="@color/text_primary"
+                        android:textColorHint="@color/text_secondary"
+                        android:textSize="13sp" />
+
+                    <Button
+                        android:id="@+id/btn_local_server"
+                        style="?android:attr/borderlessButtonStyle"
+                        android:layout_width="match_parent"
+                        android:layout_height="46dp"
+                        android:layout_marginTop="8dp"
+                        android:background="@drawable/bg_button_primary"
+                        android:text="Connect Local Mac Server"
+                        android:textAllCaps="false"
+                        android:textColor="#FFFFFF"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginTop="14dp"
+                        android:layout_marginBottom="4dp"
+                        android:background="@color/divider" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:paddingTop="8dp"
+                        android:text="Mode 1 (Google Drive OAuth — optional): enter your Google OAuth Client ID and sign in via browser."
                         android:textColor="@color/text_secondary"
                         android:textSize="12sp" />
 

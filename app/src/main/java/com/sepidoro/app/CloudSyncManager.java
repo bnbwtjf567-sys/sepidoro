@@ -47,6 +47,7 @@ public class CloudSyncManager {
     public static final String MODE_NONE = "none";
     public static final String MODE_GDRIVE_REST = "gdrive_rest";
     public static final String MODE_SAF_FOLDER = "saf_folder";
+    public static final String MODE_LOCAL_SERVER = "local_server";
 
     public static final String REDIRECT_URI = "com.sepidoro.app://oauth2redirect";
     private static final String DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
@@ -58,6 +59,7 @@ public class CloudSyncManager {
     private static final String KEY_DEVICE_ID = "cloudDeviceID";
     private static final String KEY_MODE = "cloudSyncMode";
     private static final String KEY_SAF_URI = "cloudSafTreeUri";
+    private static final String KEY_LOCAL_URL = "localServerUrl";
     private static final String KEY_CLIENT_ID = "gdriveClientId";
     private static final String KEY_ACCESS_TOKEN = "gdriveAccessToken";
     private static final String KEY_REFRESH_TOKEN = "gdriveRefreshToken";
@@ -93,6 +95,9 @@ public class CloudSyncManager {
 
     public boolean isConnected() {
         String mode = getMode();
+        if (MODE_LOCAL_SERVER.equals(mode)) {
+            return !getLocalServerUrl().isEmpty();
+        }
         if (MODE_SAF_FOLDER.equals(mode)) {
             return prefs.getString(KEY_SAF_URI, null) != null;
         }
@@ -101,6 +106,24 @@ public class CloudSyncManager {
                     || prefs.getString(KEY_REFRESH_TOKEN, null) != null;
         }
         return false;
+    }
+
+    public String getLocalServerUrl() {
+        return prefs.getString(KEY_LOCAL_URL, "");
+    }
+
+    public void connectLocalServer(String rawUrl) {
+        String clean = rawUrl == null ? "" : rawUrl.trim();
+        if (!clean.isEmpty() && !clean.startsWith("http")) {
+            clean = "http" + "://" + clean;
+        }
+        while (clean.endsWith("/")) {
+            clean = clean.substring(0, clean.length() - 1);
+        }
+        prefs.edit()
+                .putString(KEY_MODE, MODE_LOCAL_SERVER)
+                .putString(KEY_LOCAL_URL, clean)
+                .apply();
     }
 
     public String getClientId() {
@@ -227,7 +250,9 @@ public class CloudSyncManager {
             public void run() {
                 try {
                     Models.SyncSnapshot result;
-                    if (MODE_GDRIVE_REST.equals(mode)) {
+                    if (MODE_LOCAL_SERVER.equals(mode)) {
+                        result = syncWithLocalServer(local, filename);
+                    } else if (MODE_GDRIVE_REST.equals(mode)) {
                         result = syncWithDriveRest(local, filename);
                     } else if (MODE_SAF_FOLDER.equals(mode)) {
                         result = syncWithSafFolder(local, filename);
@@ -372,6 +397,38 @@ public class CloudSyncManager {
             os.write(bytes);
         }
         checkResponse(conn);
+    }
+
+    // -------------------------------------------------------------------------
+    // Mode 0: Local Mac Server (Wi-Fi HTTP — No Google needed, works on Android 4.4.2+)
+    // -------------------------------------------------------------------------
+
+    private Models.SyncSnapshot syncWithLocalServer(Models.SyncSnapshot local, String ownFilename) throws Exception {
+        String base = getLocalServerUrl();
+        if (base.isEmpty()) throw new Exception("Enter your Mac server address first.");
+
+        String listJson = httpGet(base + "/api/sepidoro/files", null);
+        JSONArray files = new JSONArray(listJson);
+        List<Models.SyncSnapshot> remotes = new ArrayList<>();
+        String ownContent = null;
+
+        for (int i = 0; i < files.length(); i++) {
+            String name = files.getString(i);
+            if (name != null && name.startsWith("sepidoro-") && name.endsWith(".json")) {
+                String data = httpGet(base + "/api/sepidoro/file/" + enc(name), null);
+                if (name.equals(ownFilename)) ownContent = data;
+                if (data != null && !data.trim().isEmpty()) {
+                    remotes.add(Models.SyncSnapshot.fromJson(data));
+                }
+            }
+        }
+
+        Models.SyncSnapshot merged = mergeSnapshots(local, remotes);
+        String outJson = merged.toJson().toString();
+        if (!outJson.equals(ownContent)) {
+            httpPostJson(base + "/api/sepidoro/file/" + enc(ownFilename), outJson, null);
+        }
+        return merged;
     }
 
     // -------------------------------------------------------------------------

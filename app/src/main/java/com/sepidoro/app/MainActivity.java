@@ -70,8 +70,8 @@ public class MainActivity extends AppCompatActivity implements FocusStore.Listen
     // Settings tab
     private TextView txtFocusVal, txtShortVal, txtLongVal, txtSessionsVal, txtSyncStatus;
     private Switch switchAutoNext, switchSound;
-    private EditText editClientId;
-    private Button btnGDriveOAuth, btnPickFolder, btnSyncNow, btnDisconnect, btnResetHistory;
+    private EditText editLocalServer, editClientId;
+    private Button btnLocalServer, btnGDriveOAuth, btnPickFolder, btnSyncNow, btnDisconnect, btnResetHistory;
     private LinearLayout layoutSyncActions;
     private Button btnThemeSystem, btnThemeLight, btnThemeDark;
 
@@ -144,6 +144,9 @@ public class MainActivity extends AppCompatActivity implements FocusStore.Listen
         txtSyncStatus = findViewById(R.id.txt_sync_status);
         switchAutoNext = findViewById(R.id.switch_auto_next);
         switchSound = findViewById(R.id.switch_sound);
+        editLocalServer = findViewById(R.id.edit_local_server);
+        editLocalServer.setText(store.cloud.getLocalServerUrl());
+        btnLocalServer = findViewById(R.id.btn_local_server);
         editClientId = findViewById(R.id.edit_client_id);
         editClientId.setText(store.cloud.getClientId());
         btnGDriveOAuth = findViewById(R.id.btn_gdrive_oauth);
@@ -256,6 +259,20 @@ public class MainActivity extends AppCompatActivity implements FocusStore.Listen
             }
         });
 
+        btnLocalServer.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                String url = editLocalServer.getText().toString().trim();
+                if (TextUtils.isEmpty(url)) {
+                    Toast.makeText(MainActivity.this, "Enter your Mac IP:8787 first.", Toast.LENGTH_LONG).show();
+                    return;
+                }
+                store.cloud.connectLocalServer(url);
+                store.syncStatus = "Connecting to local Mac…";
+                renderSettings();
+                store.syncNow();
+                Toast.makeText(MainActivity.this, "Local Mac server connected!", Toast.LENGTH_SHORT).show();
+            }
+        });
         btnGDriveOAuth.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
                 startGoogleDriveOAuth();

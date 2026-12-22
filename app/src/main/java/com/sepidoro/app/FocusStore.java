@@ -589,9 +589,11 @@ public class FocusStore {
                     scheduleAlarms();
                 }
 
-                syncStatus = CloudSyncManager.MODE_GDRIVE_REST.equals(cloud.getMode())
+                syncStatus = CloudSyncManager.MODE_LOCAL_SERVER.equals(cloud.getMode())
+                        ? "Local Mac synced"
+                        : (CloudSyncManager.MODE_GDRIVE_REST.equals(cloud.getMode())
                         ? "Google Drive synced"
-                        : "Folder synced";
+                        : "Folder synced");
                 notifyChanged();
 
                 if (syncAgain) {
