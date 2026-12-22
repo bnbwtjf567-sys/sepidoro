@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Sepidoro</string>
+    <string name="subtitle">Focus timer</string>
+    <string name="tab_timer">Timer</string>
+    <string name="tab_history">History</string>
+    <string name="tab_settings">Settings</string>
+    <string name="phase_focus">Focus</string>
+    <string name="phase_short">Short break</string>
+    <string name="phase_long">Long break</string>
+    <string name="status_ready">Ready when you are</string>
+    <string name="status_running">In progress</string>
+    <string name="btn_start_focus">Start focus</string>
+    <string name="btn_start_break">Start break</string>
+    <string name="btn_pause">Pause</string>
+    <string name="btn_reset">Reset</string>
+    <string name="btn_skip">Skip</string>
+</resources>
